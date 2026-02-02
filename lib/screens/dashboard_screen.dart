@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:taski_app/constants/app_colors.dart';
-import 'package:taski_app/screens/create_screen.dart';
 import 'package:taski_app/screens/done_screen.dart';
 import 'package:taski_app/screens/home_screen.dart';
 import 'package:taski_app/screens/search_screen.dart';
+import 'package:taski_app/widgets/add_task_sheet.dart';
+
+import '../constants/app_colors.dart';
+import 'login_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -15,54 +17,29 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int currentIndex = 0;
-  List screens = [HomeScreen(), CreateScreen(), SearchScreen(), DoneScreen()];
+
+  List screens = [HomeScreen(), HomeScreen(), SearchScreen(), DoneScreen()];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 26),
-          child: Icon(Icons.check_box, color: AppColors.themeColor, size: 40),
-        ),
-        title: Text(
-          'Taski',
-          style: GoogleFonts.urbanist(
-            fontSize: 20,
-            color: Color(0xfff3F3D56),
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        actions: [
-          Text(
-            'John',
-            style: GoogleFonts.urbanist(
-              color: Color(0xfff3F3D56),
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          SizedBox(width: 20),
-          Padding(
-            padding: const EdgeInsets.only(right: 15),
-            child: CircleAvatar(
-              backgroundImage: AssetImage('assets/images/profile_image.png'),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(child: Center(child: screens[currentIndex])),
+      appBar: CustomAppBar(),
+      body: SafeArea(child: screens[currentIndex]),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.shifting,
         selectedItemColor: Colors.blue,
         unselectedItemColor: Colors.grey,
         showUnselectedLabels: true,
         currentIndex: currentIndex,
-
-        onTap: (value) {
-          setState(() => currentIndex = value);
+        onTap: (val) {
+          setState(() => currentIndex = val);
+          if (currentIndex == 1) {
+            showModalBottomSheet(
+              context: context,
+              builder: (context) => AddTaskSheet(),
+            );
+          }
         },
-
         items: [
           BottomNavigationBarItem(
             icon: Image.asset(
@@ -70,7 +47,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               scale: 2,
               color: currentIndex == 0 ? AppColors.themeColor : Colors.grey,
             ),
-            label: 'todo',
+            label: 'Todo',
           ),
           BottomNavigationBarItem(
             icon: Image.asset(
@@ -78,18 +55,67 @@ class _DashboardScreenState extends State<DashboardScreen> {
               scale: 2,
               color: currentIndex == 1 ? AppColors.themeColor : Colors.grey,
             ),
-            label: 'create',
+
+            label: 'Create',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'search'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
           BottomNavigationBarItem(
             icon: Image.asset(
               'assets/icons/checked_outlined.png',
+
               color: currentIndex == 3 ? AppColors.themeColor : Colors.grey,
             ),
+
             label: 'Done',
           ),
         ],
       ),
     );
   }
+}
+
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const CustomAppBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 26),
+        child: Icon(Icons.check_box, color: AppColors.themeColor, size: 30),
+      ),
+      title: Text(
+        'Taski',
+        style: GoogleFonts.urbanist(fontSize: 22, fontWeight: FontWeight.w800),
+      ),
+      centerTitle: false,
+      actions: [
+        Text(
+          'John',
+          style: GoogleFonts.urbanist(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(width: 12),
+        GestureDetector(
+          onTap: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => LoginScreen()),
+            );
+          },
+          child: CircleAvatar(
+            backgroundImage: NetworkImage(
+              'https://plus.unsplash.com/premium_photo-1689568126014-06fea9d5d341?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cHJvZmlsZXxlbnwwfHwwfHx8MA%3D%3D',
+            ),
+          ),
+        ),
+        SizedBox(width: 26),
+      ],
+    );
+  }
+
+  @override
+  Size get preferredSize => Size.fromHeight(kToolbarHeight);
 }
